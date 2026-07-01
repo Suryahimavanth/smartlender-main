@@ -1,0 +1,7 @@
+{
+  "admin@example.com": {
+    "name": "Admin User",
+    "email": "admin@example.com",
+    "password": "Admin@123"
+  }
+}

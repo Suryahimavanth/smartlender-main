@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-8 col-lg-6">
+    <div class="card shadow-sm text-center">
+      <div class="card-body">
+        <h2 class="card-title mb-3">Prediction Result</h2>
+        <p class="fs-4 mb-3">Loan Application: <strong>{{ result }}</strong></p>
+        <p class="mb-3">Model confidence: <strong>{{ confidence }}</strong></p>
+        <p class="mb-3"><strong>Risk Level:</strong> <span class="badge bg-{{ 'success' if risk_label == 'Low Risk' else 'warning' if risk_label == 'Medium Risk' else 'danger' }}">{{ risk_label }}</span></p>
+        <div class="alert alert-info text-start">
+          <strong>Review note:</strong> {{ risk_text }}
+        </div>
+        <div class="mb-4 text-start">
+          <h5>Applicant Summary</h5>
+          <ul class="list-group list-group-flush">
+            {% for key, value in data.items() %}
+            <li class="list-group-item"><strong>{{ key.replace('_', ' ') }}:</strong> {{ value }}</li>
+            {% endfor %}
+          </ul>
+        </div>
+        <div class="mb-4">
+          <h5 class="mb-3">Prediction Confidence</h5>
+          <canvas id="predictionChart" width="400" height="240"></canvas>
+        </div>
+        <div class="d-flex justify-content-end gap-2 flex-wrap">
+          <form method="post" action="{{ url_for('download_prediction_csv') }}">
+            {% for key, value in data.items() %}
+            <input type="hidden" name="{{ key }}" value="{{ value }}" />
+            {% endfor %}
+            <input type="hidden" name="result" value="{{ result }}" />
+            <input type="hidden" name="approve_probability" value="{{ approve_probability }}" />
+            <input type="hidden" name="reject_probability" value="{{ reject_probability }}" />
+            <input type="hidden" name="risk_label" value="{{ risk_label }}" />
+            <input type="hidden" name="risk_text" value="{{ risk_text }}" />
+            <button type="submit" class="btn btn-success">Download CSV</button>
+          </form>
+          <a href="{{ url_for('predict') }}" class="btn btn-outline-primary">Evaluate Another</a>
+          <a href="{{ url_for('dashboard') }}" class="btn btn-primary">Back to Dashboard</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+  const ctx = document.getElementById('predictionChart');
+  if (ctx) {
+    new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: ['Rejected', 'Approved'],
+        datasets: [{
+          label: 'Probability',
+          data: [{{ reject_probability }}, {{ approve_probability }}],
+          backgroundColor: ['#dc3545', '#198754'],
+          borderColor: ['#bd2130', '#146c43'],
+          borderWidth: 1
+        }]
+      },
+      options: {
+        scales: {
+          y: {
+            beginAtZero: true,
+            max: 1,
+            ticks: {
+              callback: (value) => `${value * 100}%`
+            }
+          }
+        },
+        plugins: {
+          legend: { display: false }
+        }
+      }
+    });
+  }
+</script>
+{% endblock %}

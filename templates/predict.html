@@ -1,0 +1,223 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-xl-9">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h3 class="card-title mb-4">Applicant Credit Evaluation</h3>
+        <form method="post" class="row g-3">
+          <div class="col-md-4">
+            <label class="form-label">Gender</label>
+            <select class="form-select" name="Gender" required>
+              <option value="Male">Male</option>
+              <option value="Female">Female</option>
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Marital Status</label>
+            <select class="form-select" name="Married" required>
+              <option value="Yes">Yes</option>
+              <option value="No">No</option>
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Dependents</label>
+            <select class="form-select" name="Dependents" required>
+              <option value="0">0</option>
+              <option value="1">1</option>
+              <option value="2">2</option>
+              <option value="3+">3+</option>
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Education</label>
+            <select class="form-select" name="Education" required>
+              <option value="Graduate">Graduate</option>
+              <option value="Not Graduate">Not Graduate</option>
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Employment Status</label>
+            <select class="form-select" name="Self_Employed" required>
+              <option value="No">Salaried</option>
+              <option value="Yes">Self Employed</option>
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Property Area</label>
+            <select class="form-select" name="Property_Area" required>
+              <option value="Urban">Urban</option>
+              <option value="Semiurban">Semiurban</option>
+              <option value="Rural">Rural</option>
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Applicant Income</label>
+            <input type="number" step="0.01" class="form-control" name="ApplicantIncome" required />
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Coapplicant Income</label>
+            <input type="number" step="0.01" class="form-control" name="CoapplicantIncome" placeholder="0" />
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Loan Amount</label>
+            <input type="number" step="0.01" class="form-control" name="LoanAmount" required />
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Loan Term (days)</label>
+            <input type="number" class="form-control" name="Loan_Amount_Term" required value="360" />
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Credit History</label>
+            <select class="form-select" name="Credit_History" required>
+              <option value="1">Good</option>
+              <option value="0">No History / Risky</option>
+            </select>
+          </div>
+          <div class="col-12 text-end">
+            <button type="submit" class="btn btn-primary btn-lg">Run Prediction</button>
+          </div>
+        </form>
+        <div class="card shadow-sm mt-4">
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <div>
+                <h5 class="card-title mb-1">Applicant Data Preview</h5>
+                <p class="card-text mb-0 text-muted">Live graph updates as you enter applicant information.</p>
+              </div>
+              <span id="previewStatus" class="badge bg-secondary">Waiting for input</span>
+            </div>
+            <div class="row">
+              <div class="col-lg-7">
+                <canvas id="applicantChart" width="400" height="240"></canvas>
+              </div>
+              <div class="col-lg-5">
+                <ul class="list-group">
+                  <li class="list-group-item"><strong>Gender:</strong> <span id="previewGender">Male</span></li>
+                  <li class="list-group-item"><strong>Married:</strong> <span id="previewMarried">Yes</span></li>
+                  <li class="list-group-item"><strong>Dependents:</strong> <span id="previewDependents">0</span></li>
+                  <li class="list-group-item"><strong>Education:</strong> <span id="previewEducation">Graduate</span></li>
+                  <li class="list-group-item"><strong>Self Employed:</strong> <span id="previewSelfEmployed">No</span></li>
+                  <li class="list-group-item"><strong>Property Area:</strong> <span id="previewPropertyArea">Urban</span></li>
+                  <li class="list-group-item"><strong>Applicant Income:</strong> <span id="previewApplicantIncome">0</span></li>
+                  <li class="list-group-item"><strong>Coapplicant Income:</strong> <span id="previewCoapplicantIncome">0</span></li>
+                  <li class="list-group-item"><strong>Loan Amount:</strong> <span id="previewLoanAmount">0</span></li>
+                  <li class="list-group-item"><strong>Loan Term:</strong> <span id="previewLoanTerm">360</span></li>
+                  <li class="list-group-item"><strong>Credit History:</strong> <span id="previewCreditHistory">Good</span></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+  const form = document.querySelector('form');
+  const inputs = {
+    Gender: document.querySelector('[name="Gender"]'),
+    Married: document.querySelector('[name="Married"]'),
+    Dependents: document.querySelector('[name="Dependents"]'),
+    Education: document.querySelector('[name="Education"]'),
+    Self_Employed: document.querySelector('[name="Self_Employed"]'),
+    ApplicantIncome: document.querySelector('[name="ApplicantIncome"]'),
+    CoapplicantIncome: document.querySelector('[name="CoapplicantIncome"]'),
+    LoanAmount: document.querySelector('[name="LoanAmount"]'),
+    Loan_Amount_Term: document.querySelector('[name="Loan_Amount_Term"]'),
+    Credit_History: document.querySelector('[name="Credit_History"]'),
+    Property_Area: document.querySelector('[name="Property_Area"]'),
+  };
+
+  const previewValues = {
+    Gender: document.getElementById('previewGender'),
+    Married: document.getElementById('previewMarried'),
+    Dependents: document.getElementById('previewDependents'),
+    Education: document.getElementById('previewEducation'),
+    Self_Employed: document.getElementById('previewSelfEmployed'),
+    Property_Area: document.getElementById('previewPropertyArea'),
+    ApplicantIncome: document.getElementById('previewApplicantIncome'),
+    CoapplicantIncome: document.getElementById('previewCoapplicantIncome'),
+    LoanAmount: document.getElementById('previewLoanAmount'),
+    Loan_Amount_Term: document.getElementById('previewLoanTerm'),
+    Credit_History: document.getElementById('previewCreditHistory'),
+  };
+
+  const ctx = document.getElementById('applicantChart').getContext('2d');
+  const applicantChart = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: ['Applicant Income', 'Coapplicant Income', 'Loan Amount', 'Loan Term', 'Credit History'],
+      datasets: [{
+        label: 'Input values',
+        data: [0, 0, 0, 360, 1],
+        backgroundColor: ['#0d6efd', '#6c757d', '#198754', '#ffc107', '#dc3545'],
+        borderWidth: 1,
+      }],
+    },
+    options: {
+      scales: {
+        y: {
+          beginAtZero: true,
+          ticks: {
+            callback: function(value) {
+              return value;
+            }
+          }
+        }
+      },
+      plugins: {
+        legend: { display: false }
+      }
+    }
+  });
+
+  const previewStatus = document.getElementById('previewStatus');
+
+  function updateChart() {
+    const applicantIncome = parseFloat(inputs.ApplicantIncome.value) || 0;
+    const coapplicantIncome = parseFloat(inputs.CoapplicantIncome.value) || 0;
+    const loanAmount = parseFloat(inputs.LoanAmount.value) || 0;
+    const loanTerm = parseFloat(inputs.Loan_Amount_Term.value) || 0;
+    const creditHistory = parseInt(inputs.Credit_History.value, 10) || 0;
+
+    applicantChart.data.datasets[0].data = [applicantIncome, coapplicantIncome, loanAmount, loanTerm, creditHistory];
+    applicantChart.update();
+
+    previewValues.Gender.textContent = inputs.Gender.value;
+    previewValues.Married.textContent = inputs.Married.value;
+    previewValues.Dependents.textContent = inputs.Dependents.value;
+    previewValues.Education.textContent = inputs.Education.value;
+    previewValues.Self_Employed.textContent = inputs.Self_Employed.value === 'No' ? 'Salaried' : 'Self Employed';
+    previewValues.Property_Area.textContent = inputs.Property_Area.value;
+    previewValues.ApplicantIncome.textContent = applicantIncome;
+    previewValues.CoapplicantIncome.textContent = coapplicantIncome;
+    previewValues.LoanAmount.textContent = loanAmount;
+    previewValues.Loan_Amount_Term.textContent = loanTerm;
+    previewValues.Credit_History.textContent = creditHistory === 1 ? 'Good' : 'No History / Risky';
+
+    if (
+      inputs.ApplicantIncome.value &&
+      inputs.LoanAmount.value &&
+      inputs.Loan_Amount_Term.value &&
+      inputs.Credit_History.value
+    ) {
+      previewStatus.textContent = 'Preview ready';
+      previewStatus.className = 'badge bg-success';
+    } else {
+      previewStatus.textContent = 'Waiting for input';
+      previewStatus.className = 'badge bg-secondary';
+    }
+  }
+
+  Object.values(inputs).forEach((input) => {
+    input.addEventListener('input', updateChart);
+    input.addEventListener('change', updateChart);
+  });
+
+
+  updateChart();
+</script>
+{% endblock %}

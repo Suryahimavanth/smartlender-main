@@ -1,0 +1,37 @@
+body {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #f8fbff 0%, #eef5ff 100%);
+}
+
+.navbar {
+  box-shadow: 0 8px 30px rgba(13, 110, 253, 0.12);
+}
+
+.card {
+  border-radius: 1rem;
+  border: 0;
+  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+}
+
+.alert-container {
+  position: relative;
+}
+
+.btn-primary {
+  min-width: 160px;
+}
+
+.hero-panel {
+  background: linear-gradient(135deg, rgba(13, 110, 253, 0.95), rgba(0, 98, 204, 0.95));
+  color: #fff;
+  border-radius: 1.25rem;
+}
+
+.metric-card {
+  border-radius: 1rem;
+  min-height: 110px;
+}
+
+footer {
+  padding: 2rem 0;
+}

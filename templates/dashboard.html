@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="card hero-panel mb-4">
+      <div class="card-body p-4 p-lg-5">
+        <h2 class="card-title mb-2">Welcome back, {{ user.name }}</h2>
+        <p class="lead mb-4">Smart Lender now combines explainable AI scoring, secure audit history, and batch processing for modern credit operations.</p>
+        <div class="d-flex flex-wrap gap-2">
+          <a href="{{ url_for('predict') }}" class="btn btn-light btn-lg">Run New Assessment</a>
+          <a href="{{ url_for('batch') }}" class="btn btn-outline-light btn-lg">Upload Bulk File</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+      <div class="col-md-3">
+        <div class="card metric-card bg-primary bg-opacity-10">
+          <div class="card-body">
+            <h3 class="mb-1">{{ summary.total }}</h3>
+            <p class="text-muted mb-0">Total Reviews</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="card metric-card bg-success bg-opacity-10">
+          <div class="card-body">
+            <h3 class="mb-1">{{ summary.approved }}</h3>
+            <p class="text-muted mb-0">Approved</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="card metric-card bg-danger bg-opacity-10">
+          <div class="card-body">
+            <h3 class="mb-1">{{ summary.rejected }}</h3>
+            <p class="text-muted mb-0">Rejected</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="card metric-card bg-warning bg-opacity-10">
+          <div class="card-body">
+            <h3 class="mb-1">{{ summary.high_risk }}</h3>
+            <p class="text-muted mb-0">High Risk</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="card h-100">
+      <div class="card-body">
+        <h5 class="card-title mb-3">Recent activity</h5>
+        {% if recent_predictions %}
+        <ul class="list-group list-group-flush">
+          {% for item in recent_predictions %}
+          <li class="list-group-item px-0">
+            <div class="d-flex justify-content-between align-items-center">
+              <div>
+                <strong>{{ item.result }}</strong>
+                <div class="small text-muted">{{ item.risk_label }}</div>
+              </div>
+              <span class="badge bg-{{ 'success' if item.result == 'Approved' else 'danger' }}">{{ (item.approve_probability * 100) | round(1) }}%</span>
+            </div>
+          </li>
+          {% endfor %}
+        </ul>
+        {% else %}
+        <p class="text-muted mb-0">No reviews yet. Start your first assessment to populate this history.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

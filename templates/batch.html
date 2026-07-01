@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-xl-10">
+    <div class="card shadow-sm mb-4">
+      <div class="card-body">
+        <h3 class="card-title mb-3">Batch Loan Evaluation</h3>
+        <p class="mb-4">Upload a CSV file to evaluate multiple applicants quickly during peak demand. The file must include all required columns.</p>
+        <div class="mb-3">
+          <a href="{{ url_for('static', filename='sample_batch_template.csv') }}" class="btn btn-link">Download sample CSV template</a>
+        </div>
+        <form method="post" enctype="multipart/form-data" class="mb-4">
+          <div class="row g-3 align-items-end">
+            <div class="col-md-8">
+              <input type="file" name="csv_file" accept=".csv" class="form-control" required />
+            </div>
+            <div class="col-md-4">
+              <button type="submit" class="btn btn-primary w-100">Upload and Evaluate</button>
+            </div>
+          </div>
+        </form>
+        {% if summary %}
+        <div class="row gy-3 mb-4">
+          <div class="col-md-3">
+            <div class="p-3 rounded-3 bg-success bg-opacity-10">
+              <h5>{{ summary.total }}</h5>
+              <p class="mb-0">Total Applications</p>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="p-3 rounded-3 bg-primary bg-opacity-10">
+              <h5>{{ summary.approved }}</h5>
+              <p class="mb-0">Approved</p>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="p-3 rounded-3 bg-danger bg-opacity-10">
+              <h5>{{ summary.rejected }}</h5>
+              <p class="mb-0">Rejected</p>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="p-3 rounded-3 bg-warning bg-opacity-10">
+              <h5>{{ summary.high_risk }}</h5>
+              <p class="mb-0">High Risk</p>
+            </div>
+          </div>
+        </div>
+
+        {% endif %}
+
+        {% if results %}
+        <div class="table-responsive">
+          <table class="table table-hover align-middle">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Loan Result</th>
+                <th>Risk Level</th>
+                <th>Approval %</th>
+                <th>Applicant</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for item in results %}
+              <tr>
+                <td>{{ loop.index }}</td>
+                <td>
+                  <span class="badge bg-{{ 'success' if item.result == 'Approved' else 'danger' }}">
+                    {{ item.result }}
+                  </span>
+                </td>
+                <td>
+                  <span class="badge bg-{{ 'success' if item.risk_label == 'Low Risk' else 'warning' if item.risk_label == 'Medium Risk' else 'danger' }}">
+                    {{ item.risk_label }}
+                  </span>
+                </td>
+                <td>{{ (item.approve_probability * 100) | round(1) }}%</td>
+                <td>
+                  <small>
+                    {{ item.applicant.Gender }}, {{ item.applicant.Married }}, {{ item.applicant.Property_Area }}
+                  </small>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
